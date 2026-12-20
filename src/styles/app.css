@@ -1100,6 +1100,86 @@ body,
 .toast.ok { border-color: color-mix(in srgb, var(--status-ok) 55%, transparent); }
 .toast.err { border-color: color-mix(in srgb, var(--status-err) 55%, transparent); }
 
+/* ---------- Top-right Update Toast ---------- */
+.update-toast {
+  position: fixed;
+  top: calc(var(--titlebar-h) + 14px);
+  right: 20px;
+  z-index: 48;
+  width: 320px;
+  max-width: calc(100vw - 40px);
+  padding: 13px 14px;
+  border-radius: var(--radius-lg);
+  clip-path: var(--card-clip);
+  border: 1px solid var(--border-accent);
+  background: var(--bg-elevated);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 20px var(--accent-glow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:root[data-motion="full"] .update-toast {
+  animation: slideInRight 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.update-toast-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.update-toast-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.update-toast-close {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.update-toast-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.update-toast-body {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.update-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 /* ---------- Modal ---------- */
 .modal-backdrop {
   position: fixed;
@@ -1167,6 +1247,7 @@ body,
 :root[data-motion="reduced"] .cyber-horizon-plane,
 :root[data-motion="reduced"] .cyber-slashes,
 :root[data-motion="reduced"] .cyber-orb,
-:root[data-motion="reduced"] .titlebar::after {
+:root[data-motion="reduced"] .titlebar::after,
+:root[data-motion="reduced"] .update-toast {
   animation: none !important;
 }

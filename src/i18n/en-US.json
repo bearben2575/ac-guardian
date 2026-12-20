@@ -116,6 +116,8 @@
   "confirm.migrateTitle": "Confirm Data Migration",
   "confirm.migrateDesc": "Existing config.json, history.json, and logs/ will be copied and size-verified in the target folder before removing old copies (the bootstrap pointer remains in default AppData).",
   "about.prereleaseHint": "Pre-release builds are not served via the latest.json updater endpoint. Download manually from GitHub Releases.",
+  "update.popupHint": "View release notes and download or install.",
+  "update.popupView": "View Update",
   "about.title": "About & Updates",
   "about.subtitle": "Open-source MIT · Unaffiliated with ASUSTeK · Zero telemetry",
   "about.upToDate": "You are on the latest version",

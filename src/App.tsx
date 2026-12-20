@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Download, X } from "lucide-react";
 import { api } from "./api";
 import { createTranslator, resolveLang } from "./i18n";
 import { CyberBackdrop } from "./components/CyberBackdrop";
@@ -45,6 +45,7 @@ export default function App() {
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [updateProgress, setUpdateProgress] = useState<{ downloaded: number; total?: number } | null>(null);
+  const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
 
   const showToast = useCallback((text: string, tone: "ok" | "err" = "ok") => {
     setToast({ text, tone });
@@ -78,8 +79,9 @@ export default function App() {
       setHistory(hist);
       if (cfg.auto_check_updates) {
         api.checkAppUpdate().then((res) => {
-          if (res.latest_version && res.latest_version !== cfg.skipped_update_version) {
+          if (res.update_available && res.latest_version && res.latest_version !== cfg.skipped_update_version) {
             setUpdateResult(res);
+            setUpdateBannerDismissed(false);
           }
         }).catch(() => {});
       }
@@ -275,6 +277,19 @@ export default function App() {
       updateResult.latest_version !== config?.skipped_update_version
   );
 
+  const showUpdateToast = Boolean(
+    updateAvailable && !updateBannerDismissed && tab !== "about"
+  );
+
+  const updatePreviewLine = useMemo(() => {
+    if (!updateResult?.release_notes) return t("update.popupHint");
+    const first = updateResult.release_notes
+      .split(/\r?\n/)
+      .map((s) => s.replace(/^[#*\->\s`]+/, "").trim())
+      .find((s) => s.length > 0);
+    return first || t("update.popupHint");
+  }, [updateResult, t]);
+
   if (!config) {
     return <div className="app-shell" />;
   }
@@ -436,6 +451,52 @@ export default function App() {
             </div>
           </div>
         </div>
+      )}
+
+      {showUpdateToast && updateResult && (
+        <aside className="update-toast" role="status" aria-live="polite">
+          <div className="update-toast-head">
+            <div className="update-toast-title">
+              <Download size={14} color="var(--accent)" />
+              <span>
+                {t("about.newVersion")} v{updateResult.latest_version}
+              </span>
+              {updateResult.is_prerelease && <span className="tag warn">Pre</span>}
+            </div>
+            <button
+              className="update-toast-close"
+              onClick={() => setUpdateBannerDismissed(true)}
+              aria-label="Close"
+            >
+              <X size={13} />
+            </button>
+          </div>
+          <div className="update-toast-body">{updatePreviewLine}</div>
+          <div className="update-toast-actions">
+            <button
+              className="btn btn-sm btn-primary"
+              onClick={() => {
+                setUpdateBannerDismissed(true);
+                setTab("about");
+              }}
+            >
+              <span>{t("update.popupView")}</span>
+            </button>
+            {updateResult.latest_version && (
+              <button
+                className="btn btn-sm"
+                onClick={() => {
+                  const ver = updateResult.latest_version!;
+                  handleSaveConfig({ ...config, skipped_update_version: ver });
+                  setUpdateBannerDismissed(true);
+                  showToast(`Skipped v${ver}`, "ok");
+                }}
+              >
+                <span>{t("action.skipVersion")}</span>
+              </button>
+            )}
+          </div>
+        </aside>
       )}
 
       {toast && (
