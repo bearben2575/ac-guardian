@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2] - 2026-12-20
+
+### Added
+- **Top-right update notification toast**: when a newer unskipped version is detected (outside the About page), a theme-aware floating toast slides in below the titlebar with the version number, release notes preview line, **View Update**, **Skip Version**, and dismiss buttons (respects reduced motion).
+
+### Changed
+- **Faster GitHub Release workflow**: switched `release.yml` to `./scripts/package.ps1 -SkipTests` to avoid compiling all crates twice (debug + release); `ci.yml` continues running `npm run build`, `cargo test --lib`, and `clippy` on every push and PR.
+
+### Fixed
+- Guarded `createUpdaterArtifacts` in `release.yml` against empty `plugins.updater.pubkey` values.
+- Tightened startup update check to surface `updateResult` only when `update_available` is true and not skipped.
+
 ## [0.1.1] - 2026-12-20
 
 ### Added
