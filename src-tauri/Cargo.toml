@@ -1,0 +1,60 @@
+[package]
+name = "ac-guardian"
+version = "0.1.0"
+description = "Open-source diagnostic and safe auto-repair tool for ASUS Armoury Crate"
+authors = ["AC Guardian Contributors"]
+repository = "https://github.com/bearben2575/ac-guardian"
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "ac_guardian_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+window-vibrancy = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["sync", "time", "rt-multi-thread", "macros", "fs"] }
+dirs = "5"
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+semver = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+encoding_rs = "0.8"
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows-core = "0.58"
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_Security_Cryptography_Catalog",
+    "Win32_Security_WinTrust",
+    "Win32_System_ApplicationInstallationAndServicing",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Registry",
+    "Win32_System_Services",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true

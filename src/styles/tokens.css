@@ -1,0 +1,138 @@
+/* ==========================================================================
+   AC Guardian Design Tokens
+   Themes: cyber (default) | minimal-dark | minimal-light
+   Accents (cyber): red | cyan | violet
+   Motion: full | reduced
+   ========================================================================== */
+
+:root {
+  --font-sans: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-display: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+
+  --titlebar-h: 42px;
+  --sidebar-w: 212px;
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-med: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- ROG Cyber (Gaming / HUD Aesthetic) ---------- */
+:root[data-theme="cyber"] {
+  --accent: #ff1f4b;
+  --accent-2: #ff6b8b;
+  --cyber-secondary: #00e5ff;
+  --bg-canvas: #06070c;
+  --bg-sidebar: rgba(9, 11, 20, 0.72);
+  --bg-surface: rgba(14, 17, 29, 0.68);
+  --bg-elevated: rgba(20, 24, 40, 0.78);
+  --bg-input: rgba(8, 10, 18, 0.86);
+  --bg-hover: rgba(255, 255, 255, 0.075);
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-accent: color-mix(in srgb, var(--accent) 68%, transparent);
+  --text-primary: #f6f8ff;
+  --text-secondary: #a2acc4;
+  --text-muted: #68738f;
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent) 46%, transparent);
+  --status-ok: #00f59b;
+  --status-ok-soft: rgba(0, 245, 155, 0.14);
+  --status-info: #00e5ff;
+  --status-info-soft: rgba(0, 229, 255, 0.14);
+  --status-warn: #ffb020;
+  --status-warn-soft: rgba(255, 176, 32, 0.16);
+  --status-err: #ff2e55;
+  --status-err-soft: rgba(255, 46, 85, 0.18);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --card-clip: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  --btn-clip: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  --shadow-card: 0 0 0 1px color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.04)), 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-accent: 0 0 24px var(--accent-glow);
+  --hero-gradient: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, rgba(16, 19, 32, 0.78)) 0%, rgba(10, 13, 24, 0.72) 56%, color-mix(in srgb, var(--cyber-secondary) 12%, rgba(10, 13, 24, 0.72)) 100%);
+}
+
+:root[data-theme="cyber"][data-accent="cyan"] {
+  --accent: #00e5ff;
+  --accent-2: #7cf3ff;
+  --cyber-secondary: #a855f7;
+}
+
+:root[data-theme="cyber"][data-accent="violet"] {
+  --accent: #a855f7;
+  --accent-2: #d8b4fe;
+  --cyber-secondary: #00e5ff;
+}
+
+/* ---------- Minimal Dark ---------- */
+:root[data-theme="minimal-dark"] {
+  --accent: #5e9eff;
+  --accent-2: #8cbaff;
+  --bg-canvas: #131316;
+  --bg-sidebar: #18181c;
+  --bg-surface: #1e1e23;
+  --bg-elevated: #26262c;
+  --bg-input: #141418;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-accent: rgba(94, 158, 255, 0.4);
+  --text-primary: #f2f2f5;
+  --text-secondary: #a1a1ab;
+  --text-muted: #6f6f7a;
+  --accent-soft: rgba(94, 158, 255, 0.14);
+  --accent-glow: transparent;
+  --status-ok: #30d158;
+  --status-ok-soft: rgba(48, 209, 88, 0.12);
+  --status-info: #64d2ff;
+  --status-info-soft: rgba(100, 210, 255, 0.12);
+  --status-warn: #ffd60a;
+  --status-warn-soft: rgba(255, 214, 10, 0.12);
+  --status-err: #ff453a;
+  --status-err-soft: rgba(255, 69, 58, 0.14);
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 16px;
+  --card-clip: none;
+  --btn-clip: none;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.22);
+  --shadow-accent: none;
+  --hero-gradient: linear-gradient(145deg, #212127 0%, #1b1b20 100%);
+}
+
+/* ---------- Minimal Light ---------- */
+:root[data-theme="minimal-light"] {
+  --accent: #0071e3;
+  --accent-2: #2f8fff;
+  --bg-canvas: #f4f5f7;
+  --bg-sidebar: #fbfbfc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8f9fb;
+  --bg-input: #f1f2f5;
+  --bg-hover: rgba(0, 0, 0, 0.045);
+  --border-subtle: rgba(0, 0, 0, 0.075);
+  --border-strong: rgba(0, 0, 0, 0.13);
+  --border-accent: rgba(0, 113, 227, 0.35);
+  --text-primary: #18181b;
+  --text-secondary: #5e626d;
+  --text-muted: #8b8f9a;
+  --accent-soft: rgba(0, 113, 227, 0.1);
+  --accent-glow: transparent;
+  --status-ok: #1f883d;
+  --status-ok-soft: rgba(31, 136, 61, 0.1);
+  --status-info: #0969da;
+  --status-info-soft: rgba(9, 105, 218, 0.1);
+  --status-warn: #9a6700;
+  --status-warn-soft: rgba(154, 103, 0, 0.1);
+  --status-err: #cf222e;
+  --status-err-soft: rgba(207, 34, 46, 0.1);
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 16px;
+  --card-clip: none;
+  --btn-clip: none;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+  --shadow-accent: none;
+  --hero-gradient: linear-gradient(145deg, #ffffff 0%, #f5f7fb 100%);
+}

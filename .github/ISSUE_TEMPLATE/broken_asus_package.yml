@@ -1,0 +1,25 @@
+name: Broken ASUS Package Report
+description: Report an Armoury Crate RLSDownload package defect (e.g., missing install.bat)
+labels: ["asus-package"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device / Model
+      placeholder: "e.g., PRIME Z790-P WIFI"
+    validations:
+      required: true
+  - type: input
+    id: profile_id
+    attributes:
+      label: ProfileID / Component
+      placeholder: "e.g., 74269 (AniMeVisionFont_MB 2.1.0)"
+    validations:
+      required: true
+  - type: textarea
+    id: entries
+    attributes:
+      label: Archive Entries & Missing Files
+      description: Copy from Packages -> Details in AC Guardian.
+    validations:
+      required: true

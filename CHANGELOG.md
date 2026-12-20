@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [0.1.0] - 2026-12-20
+
+### Added
+- Initial open-source release of **AC Guardian** (Rust + Tauri v2 + React 18 + TypeScript).
+- Manual-by-default diagnostics for `ROG Live Service` logs with hot-toggleable real-time Watchdog monitoring in Settings.
+- Safety guard checks (`msiexec.exe`, RLS child processes, `RLSDownload` processes, firmware flash hints, restart cooldown tracker).
+- Non-extracting `RLSDownload` `.zip` / `Temp\` broken-package scanner (`missing_install_bat`, `incomplete_extract`, `corrupt_archive`).
+- Read-only MSI metadata reader (`MsiOpenDatabaseW`) and Windows `WinVerifyTrust` Authenticode signature verification (`TrustedAsus`).
+- `deviceinfo.ini` vs Windows Registry cache drift detection.
+- On-demand UAC elevation (`--elevated-action`) for service control and safe MSI installation.
+- Dynamic 32x32 RGBA status tray icon, desktop notifications, and smart window close behavior.
+- Privacy-sanitized diagnostic bundle export (`.zip` with `report.md` and `snapshot.json`).
+- Three-preset theme system: **ROG Cyber** (frosted glass chamfered HUD, 3D perspective scrolling grid, diagonal speed slashes, dual-tone breathing aurora orbs, flowing titlebar neon strip, Red / Cyan / Violet accents, and dynamic motion toggle), **Minimal Dark**, and **Minimal Light**.
+- Bilingual UI (`zh-CN` / `en-US`).
+- GitHub Releases update checker with optional proxy support, pre-release toggle, and `tauri-plugin-updater` Ed25519 signed auto-update wiring.
+- GitHub Actions CI (`ci.yml`), automated Release pipeline (`release.yml`), issue templates (including broken ASUS package reporting), and `scripts/package.ps1` (auto-loading MSVC `vcvars64.bat` and closing running `ac-guardian*` instances).
+
+### Fixed
+- Prevented vertical flexbox card shrinking and clipping inside `.main-content` so all diagnostic, package, and settings pages scroll cleanly.
+- Synced the `ROG Cyber` theme preview swatch dynamically with the selected neon accent color.
+- Removed scanline overlay and sweeping beam from `ROG Cyber` for a cleaner, sharper HUD look.

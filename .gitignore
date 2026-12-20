@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+dist/
+dist-ssr/
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/
+packages/
+
+# Env & Signing keys (NEVER commit private keys)
+.env
+.env.*
+*.key
+*.key.pub
+!src-tauri/tauri.conf.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
