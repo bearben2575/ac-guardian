@@ -52,15 +52,30 @@ jobs:
           }
           ./scripts/package.ps1 -SkipTests
 
-      - name: Prepare release notes from CHANGELOG
+      - name: Prepare bilingual release notes from CHANGELOG
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}" -replace '^v', ''
-          $changelog = Get-Content 'CHANGELOG.md' -Raw -Encoding UTF8
-          $pattern = "(?ms)^## \[$([regex]::Escape($tag))\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)"
-          $m = [regex]::Match($changelog, $pattern)
-          $body = if ($m.Success) { $m.Groups[1].Value.Trim() } else { "Release v$tag" }
+          function Extract-Section($path, $ver) {
+            if (-not (Test-Path $path)) { return "" }
+            $raw = Get-Content $path -Raw -Encoding UTF8
+            $pattern = "(?ms)^## \[$([regex]::Escape($ver))\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)"
+            $m = [regex]::Match($raw, $pattern)
+            if ($m.Success) { return $m.Groups[1].Value.Trim() }
+            return ""
+          }
+          $en = Extract-Section 'CHANGELOG.md' $tag
+          $zh = Extract-Section 'CHANGELOG_CN.md' $tag
+          if ($en -and $zh) {
+            $body = "<!-- lang:en -->`n$en`n<!-- /lang:en -->`n`n---`n`n<!-- lang:zh-CN -->`n$zh`n<!-- /lang:zh-CN -->"
+          } elseif ($zh) {
+            $body = "<!-- lang:zh-CN -->`n$zh`n<!-- /lang:zh-CN -->"
+          } elseif ($en) {
+            $body = "<!-- lang:en -->`n$en`n<!-- /lang:en -->"
+          } else {
+            $body = "Release v$tag"
+          }
           [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\release_notes.md", $body, [System.Text.UTF8Encoding]::new($false))
 
       - name: Generate updater latest.json

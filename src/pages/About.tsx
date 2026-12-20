@@ -1,9 +1,11 @@
 import { CheckCircle2, Download, ExternalLink, RefreshCw, ShieldCheck } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { extractReleaseNotesForLang } from "../i18n";
 import type { AppInfo, UpdateCheckResult } from "../types/ipc";
 
 interface Props {
   appInfo: AppInfo | null;
+  lang: "zh-cn" | "en-us";
   updateResult: UpdateCheckResult | null;
   checkingUpdate: boolean;
   installingUpdate: boolean;
@@ -16,6 +18,7 @@ interface Props {
 
 export function About({
   appInfo,
+  lang,
   updateResult,
   checkingUpdate,
   installingUpdate,
@@ -25,6 +28,9 @@ export function About({
   onSkipVersion,
   t,
 }: Props) {
+  const localizedNotes = updateResult
+    ? extractReleaseNotesForLang(updateResult.release_notes, lang)
+    : "";
   const pct =
     updateProgress && updateProgress.total
       ? Math.round((updateProgress.downloaded / updateProgress.total) * 100)
@@ -103,8 +109,8 @@ export function About({
                 </div>
               )}
 
-              {updateResult.release_notes && (
-                <pre className="pre-notes">{updateResult.release_notes}</pre>
+              {localizedNotes && (
+                <pre className="pre-notes">{localizedNotes}</pre>
               )}
 
               {installingUpdate && (

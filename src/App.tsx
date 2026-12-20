@@ -3,7 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { AlertCircle, CheckCircle2, Download, X } from "lucide-react";
 import { api } from "./api";
-import { createTranslator, resolveLang } from "./i18n";
+import { createTranslator, extractReleaseNotesForLang, resolveLang } from "./i18n";
 import { CyberBackdrop } from "./components/CyberBackdrop";
 import { TitleBar } from "./components/TitleBar";
 import { Sidebar, type NavTab } from "./components/Sidebar";
@@ -282,13 +282,16 @@ export default function App() {
   );
 
   const updatePreviewLine = useMemo(() => {
-    if (!updateResult?.release_notes) return t("update.popupHint");
-    const first = updateResult.release_notes
+    const localized = updateResult
+      ? extractReleaseNotesForLang(updateResult.release_notes, lang)
+      : "";
+    if (!localized) return t("update.popupHint");
+    const first = localized
       .split(/\r?\n/)
       .map((s) => s.replace(/^[#*\->\s`]+/, "").trim())
-      .find((s) => s.length > 0);
+      .find((s) => s.length > 0 && !/^(added|changed|fixed|新增|变更|修复)$/i.test(s));
     return first || t("update.popupHint");
-  }, [updateResult, t]);
+  }, [updateResult, lang, t]);
 
   if (!config) {
     return <div className="app-shell" />;
@@ -395,6 +398,7 @@ export default function App() {
           {tab === "about" && (
             <About
               appInfo={appInfo}
+              lang={lang}
               updateResult={updateResult}
               checkingUpdate={checkingUpdate}
               installingUpdate={installingUpdate}

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.3] - 2026-12-20
+
+### Added
+- **Bilingual release notes**: added `CHANGELOG_CN.md` and updated the Release workflow to publish language-tagged EN + ZH-CN release notes. The app automatically displays Chinese notes in `zh-CN` mode and English notes in `en-US` mode (in both the About page and the top-right update toast).
+
+### Changed
+- Falls back gracefully to the full release notes text for older releases without language markers.
+
 ## [0.1.2] - 2026-12-20
 
 ### Added
