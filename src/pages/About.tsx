@@ -97,6 +97,12 @@ export function About({
                 </div>
               )}
 
+              {updateResult.update_available && updateResult.is_prerelease && (
+                <div className="row-item-sub" style={{ marginBottom: 8, color: "var(--status-warn)" }}>
+                  {t("about.prereleaseHint")}
+                </div>
+              )}
+
               {updateResult.release_notes && (
                 <pre className="pre-notes">{updateResult.release_notes}</pre>
               )}
@@ -108,7 +114,7 @@ export function About({
               )}
 
               <div className="hero-actions">
-                {updateResult.update_available && updateResult.signed_updater_ready && (
+                {updateResult.update_available && updateResult.signed_updater_ready && !updateResult.is_prerelease && (
                   <button
                     className="btn btn-primary"
                     disabled={installingUpdate}
@@ -145,8 +151,10 @@ export function About({
             <div className="card-title">{t("about.paths")}</div>
           </div>
           <div className="stack">
+            <div className="row-item-sub">Data Dir: {appInfo.data_dir}</div>
             <div className="row-item-sub">Config: {appInfo.config_path}</div>
             <div className="row-item-sub">History: {appInfo.history_path}</div>
+            <div className="row-item-sub">Logs: {appInfo.logs_dir}</div>
           </div>
         </section>
       )}

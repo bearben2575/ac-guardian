@@ -5,6 +5,7 @@ import type {
   AppInfo,
   DiagnosticSnapshot,
   HistoryEvent,
+  MigrateDataResult,
   UpdateCheckResult,
 } from "./types/ipc";
 
@@ -22,6 +23,8 @@ export const api = {
   exportDiagnostics: (dest: string) => invoke<ActionResult>("export_diagnostics", { dest }),
   getConfig: () => invoke<AppConfig>("get_config"),
   saveConfig: (cfg: AppConfig) => invoke<AppConfig>("save_config", { cfg }),
+  migrateDataDir: (newDir: string) =>
+    invoke<MigrateDataResult>("migrate_data_dir", { newDir }),
   getHistory: () => invoke<HistoryEvent[]>("get_history"),
   clearHistory: () => invoke<void>("clear_history"),
   checkAppUpdate: () => invoke<UpdateCheckResult>("check_app_update"),

@@ -13,7 +13,7 @@ pub mod updater;
 use crate::diagnostics::run_full_diagnostics;
 use crate::models::{
     ActionResult, AppConfig, DiagnosticSnapshot, HealthState, HistoryEvent, HistoryEventKind,
-    PackageIssueKind, UpdateCheckResult,
+    MigrateDataResult, PackageIssueKind, UpdateCheckResult,
 };
 use crate::repair::CooldownTracker;
 use crate::tray::{build_tray_icon, tone_for_snapshot};
@@ -30,8 +30,11 @@ pub struct AppInfo {
     pub version: String,
     pub repo_url: String,
     pub signed_updater_ready: bool,
+    pub data_dir: String,
+    pub default_data_dir: String,
     pub config_path: String,
     pub history_path: String,
+    pub logs_dir: String,
 }
 
 pub struct AppState {
@@ -201,13 +204,32 @@ fn show_main_window(app: &AppHandle) {
 #[tauri::command]
 fn get_app_info(app: AppHandle) -> AppInfo {
     let pubkey = read_updater_pubkey(&app);
+    let data_dir = config::app_data_dir();
     AppInfo {
         version: app.package_info().version.to_string(),
         repo_url: format!("https://github.com/{}/{}", updater::REPO_OWNER, updater::REPO_NAME),
         signed_updater_ready: updater::has_signed_updater_pubkey(&pubkey),
+        data_dir: data_dir.display().to_string(),
+        default_data_dir: config::default_app_data_dir().display().to_string(),
         config_path: config::config_path().display().to_string(),
         history_path: history::history_path().display().to_string(),
+        logs_dir: data_dir.join("logs").display().to_string(),
     }
+}
+
+#[tauri::command]
+async fn migrate_data_dir(new_dir: String) -> Result<MigrateDataResult, String> {
+    let target = new_dir.clone();
+    let res = tokio::task::spawn_blocking(move || config::migrate_data_dir(&target))
+        .await
+        .map_err(|e| format!("Migration task failed: {e}"))??;
+    let _ = history::append_event(
+        HistoryEventKind::ServiceAction,
+        "Migrated local data directory",
+        res.message.clone(),
+        res.success,
+    );
+    Ok(res)
 }
 
 fn read_updater_pubkey(app: &AppHandle) -> String {
@@ -426,7 +448,7 @@ async fn check_app_update(app: AppHandle, state: State<'_, AppState>) -> Result<
 }
 
 #[tauri::command]
-async fn install_signed_update(app: AppHandle) -> Result<ActionResult, String> {
+async fn install_signed_update(app: AppHandle, state: State<'_, AppState>) -> Result<ActionResult, String> {
     use tauri_plugin_updater::UpdaterExt;
     let pubkey = read_updater_pubkey(&app);
     if !updater::has_signed_updater_pubkey(&pubkey) {
@@ -437,7 +459,15 @@ async fn install_signed_update(app: AppHandle) -> Result<ActionResult, String> {
         });
     }
 
-    let updater_inst = app.updater().map_err(|e| format!("Updater init failed: {e}"))?;
+    let proxy_str = state.config.lock().unwrap().update_proxy.trim().to_string();
+    let mut builder = app.updater_builder();
+    if !proxy_str.is_empty() {
+        let proxy_url = tauri::Url::parse(&proxy_str)
+            .map_err(|e| format!("Invalid update proxy URL: {e}"))?;
+        builder = builder.proxy(proxy_url);
+    }
+
+    let updater_inst = builder.build().map_err(|e| format!("Updater init failed: {e}"))?;
     let update = updater_inst
         .check()
         .await
@@ -616,6 +646,7 @@ pub fn run() {
             export_diagnostics,
             get_config,
             save_config,
+            migrate_data_dir,
             get_history,
             clear_history,
             check_app_update,

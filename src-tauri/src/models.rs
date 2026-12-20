@@ -330,3 +330,13 @@ pub struct ActionResult {
     pub message: String,
     pub log_path: Option<String>,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MigrateDataResult {
+    pub success: bool,
+    pub old_dir: String,
+    pub new_dir: String,
+    pub files_migrated: usize,
+    pub bytes_migrated: u64,
+    pub message: String,
+}

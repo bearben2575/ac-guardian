@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { save } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { api } from "./api";
 import { createTranslator, resolveLang } from "./i18n";
@@ -26,6 +26,7 @@ import type {
 type ConfirmModal =
   | { kind: "restart-rls" }
   | { kind: "install-msi"; path: string; title: string }
+  | { kind: "migrate-data"; newDir: string }
   | null;
 
 const THEME_ORDER: ThemeId[] = ["cyber", "minimal-dark", "minimal-light"];
@@ -202,6 +203,39 @@ export default function App() {
     handleSaveConfig({ ...config, ignored_profile_ids: nextIds }).then(() => handleCheckNow());
   };
 
+  const handlePickDataDir = async () => {
+    try {
+      const selected = await open({
+        directory: true,
+        multiple: false,
+        defaultPath: appInfo?.data_dir,
+      });
+      if (!selected || typeof selected !== "string") return;
+      if (appInfo && selected.toLowerCase() === appInfo.data_dir.toLowerCase()) {
+        showToast("Already using this directory", "ok");
+        return;
+      }
+      setConfirm({ kind: "migrate-data", newDir: selected });
+    } catch (e) {
+      showToast(String(e), "err");
+    }
+  };
+
+  const handleMigrateDataDir = async (newDir: string) => {
+    setBusy(true);
+    try {
+      const res = await api.migrateDataDir(newDir);
+      showToast(res.message, res.success ? "ok" : "err");
+      const [info, hist] = await Promise.all([api.getAppInfo(), api.getHistory()]);
+      setAppInfo(info);
+      setHistory(hist);
+    } catch (e) {
+      showToast(String(e), "err");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleCheckUpdate = async () => {
     setCheckingUpdate(true);
     try {
@@ -329,7 +363,18 @@ export default function App() {
           )}
 
           {tab === "settings" && (
-            <Settings config={config} onChange={handleSaveConfig} t={t} />
+            <Settings
+              config={config}
+              appInfo={appInfo}
+              busy={busy}
+              onChange={handleSaveConfig}
+              onPickDataDir={handlePickDataDir}
+              onResetDataDir={() => {
+                if (appInfo) setConfirm({ kind: "migrate-data", newDir: appInfo.default_data_dir });
+              }}
+              onOpenFolder={(p) => api.openPathInExplorer(p).catch((e) => showToast(String(e), "err"))}
+              t={t}
+            />
           )}
 
           {tab === "about" && (
@@ -357,11 +402,15 @@ export default function App() {
             <h2 className="page-title" style={{ fontSize: 17 }}>
               {confirm.kind === "restart-rls"
                 ? t("confirm.restartTitle")
+                : confirm.kind === "migrate-data"
+                ? t("confirm.migrateTitle")
                 : t("pkg.confirmInstallTitle")}
             </h2>
             <p className="page-subtitle" style={{ marginTop: 8 }}>
               {confirm.kind === "restart-rls"
                 ? t("confirm.restartDesc")
+                : confirm.kind === "migrate-data"
+                ? `${t("confirm.migrateDesc")} → ${confirm.newDir}`
                 : `${t("pkg.confirmInstallDesc")} (${confirm.title})`}
             </p>
             <div className="hero-actions" style={{ justifyContent: "flex-end", marginTop: 18 }}>
@@ -375,6 +424,8 @@ export default function App() {
                   setConfirm(null);
                   if (target.kind === "restart-rls") {
                     handleServiceAction("restart-service", "ROG Live Service");
+                  } else if (target.kind === "migrate-data") {
+                    handleMigrateDataDir(target.newDir);
                   } else {
                     handleInstallMsi(target.path);
                   }

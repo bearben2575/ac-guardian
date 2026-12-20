@@ -77,7 +77,8 @@ if ($setupExe) {
 
 $sigFile = Get-ChildItem -Path $nsisDir -Filter '*.sig' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($sigFile) {
-  Copy-Item -Path $sigFile.FullName -Destination $packagesDir -Force
+  $sigDst = Join-Path $packagesDir "ac-guardian-$version-windows-x64-setup.exe.sig"
+  Copy-Item -Path $sigFile.FullName -Destination $sigDst -Force
 }
 
 $hashLines = Get-ChildItem -Path $packagesDir -File | Sort-Object Name | ForEach-Object {

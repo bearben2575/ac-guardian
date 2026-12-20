@@ -1,8 +1,14 @@
-import type { AccentColor, AppConfig, AppLanguage, CloseBehavior, MotionMode, ThemeId } from "../types/ipc";
+import { FolderOpen, RotateCcw } from "lucide-react";
+import type { AccentColor, AppConfig, AppInfo, AppLanguage, CloseBehavior, MotionMode, ThemeId } from "../types/ipc";
 
 interface Props {
   config: AppConfig;
+  appInfo: AppInfo | null;
+  busy: boolean;
   onChange: (next: AppConfig) => void;
+  onPickDataDir: () => void;
+  onResetDataDir: () => void;
+  onOpenFolder: (path: string) => void;
   t: (k: string) => string;
 }
 
@@ -12,10 +18,22 @@ const ACCENTS: { id: AccentColor; color: string; label: string }[] = [
   { id: "violet", color: "#a855f7", label: "Aura Violet" },
 ];
 
-export function Settings({ config, onChange, t }: Props) {
+export function Settings({
+  config,
+  appInfo,
+  busy,
+  onChange,
+  onPickDataDir,
+  onResetDataDir,
+  onOpenFolder,
+  t,
+}: Props) {
   const update = <K extends keyof AppConfig>(k: K, v: AppConfig[K]) => {
     onChange({ ...config, [k]: v });
   };
+  const isCustomDataDir = Boolean(
+    appInfo && appInfo.data_dir.toLowerCase() !== appInfo.default_data_dir.toLowerCase()
+  );
 
   return (
     <>
@@ -218,6 +236,52 @@ export function Settings({ config, onChange, t }: Props) {
             value={config.update_proxy}
             onChange={(e) => update("update_proxy", e.target.value)}
           />
+        </div>
+      </section>
+
+      {/* Local Data Path */}
+      <section className="card">
+        <div className="card-title-row">
+          <div className="card-title">{t("set.dataDirSection")}</div>
+          {isCustomDataDir && <span className="tag info">Custom</span>}
+        </div>
+
+        <div className="setting-row" style={{ alignItems: "flex-start" }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div className="setting-label">{t("set.dataDirLabel")}</div>
+            <div className="setting-desc">{t("set.dataDirDesc")}</div>
+            <div className="row-item-sub" style={{ marginTop: 6 }}>
+              {appInfo?.data_dir ?? "--"}
+            </div>
+          </div>
+          <div className="row-actions" style={{ marginTop: 4 }}>
+            <button
+              className="btn btn-sm btn-primary"
+              disabled={busy || !appInfo}
+              onClick={onPickDataDir}
+            >
+              <span>{t("set.dataDirChange")}</span>
+            </button>
+            {isCustomDataDir && (
+              <button
+                className="btn btn-sm"
+                disabled={busy}
+                onClick={onResetDataDir}
+              >
+                <RotateCcw size={12} />
+                <span>{t("set.dataDirReset")}</span>
+              </button>
+            )}
+            {appInfo && (
+              <button
+                className="btn btn-sm"
+                onClick={() => onOpenFolder(appInfo.data_dir)}
+                title={t("action.openFolder")}
+              >
+                <FolderOpen size={13} />
+              </button>
+            )}
+          </div>
         </div>
       </section>
     </>

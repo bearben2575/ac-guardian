@@ -1,6 +1,6 @@
 [package]
 name = "ac-guardian"
-version = "0.1.0"
+version = "0.1.1"
 description = "Open-source diagnostic and safe auto-repair tool for ASUS Armoury Crate"
 authors = ["AC Guardian Contributors"]
 repository = "https://github.com/bearben2575/ac-guardian"

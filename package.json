@@ -1,7 +1,7 @@
 {
   "name": "ac-guardian",
   "private": false,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-source Rust + Tauri v2 diagnostic and safe auto-repair tool for ASUS Armoury Crate (ROG Live Service hang detection, RLSDownload broken-package scanner, dual Cyber & Minimal themes).",
   "repository": {
     "type": "git",

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-20
+
+### Added
+- **Customizable local data directory with safe migration**: change where `config.json`, `history.json`, and `logs/` are stored in **Settings → Local Data Directory**. Copies and size-verifies all existing data before atomically updating the bootstrap pointer (`%APPDATA%\ac-guardian\data_dir.txt`) and cleaning up old files (supports cross-drive moves and reset to default).
+- **Automated `latest.json` generation** in GitHub Release workflow (`.github/workflows/release.yml`) aligned with renamed `.sig` files (`ac-guardian-<version>-windows-x64-setup.exe.sig`).
+- **Embedded Ed25519 updater public key** in `tauri.conf.json` to enable signed in-app auto-updates once `TAURI_SIGNING_PRIVATE_KEY` is configured in GitHub Secrets.
+
+### Fixed
+- Passed the user-configured `update_proxy` into `app.updater_builder()` during signed in-app update downloads (previously only the GitHub API check honored the proxy).
+- Clarified pre-release update handling in the About page (signed in-app install is shown only for stable releases served via `latest.json`).
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

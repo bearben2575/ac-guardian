@@ -177,10 +177,22 @@ export interface ActionResult {
   log_path: string | null;
 }
 
+export interface MigrateDataResult {
+  success: boolean;
+  old_dir: string;
+  new_dir: string;
+  files_migrated: number;
+  bytes_migrated: number;
+  message: string;
+}
+
 export interface AppInfo {
   version: string;
   repo_url: string;
   signed_updater_ready: boolean;
+  data_dir: string;
+  default_data_dir: string;
   config_path: string;
   history_path: string;
+  logs_dir: string;
 }
