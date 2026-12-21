@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6.svg)](https://github.com/bearben2575/ac-guardian/releases/latest)
 
-[中文文档](./README_CN.md)
+[中文文档](./README_CN.md) · [Official Website](https://bearben2575.github.io/ac-guardian/)
 
 Lightweight, open-source (**MIT**) diagnostic and safe auto-repair tool for **ASUS Armoury Crate** update hangs on Windows, built with **Rust + Tauri v2 + React 18**.
 

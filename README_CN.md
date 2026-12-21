@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6.svg)](https://github.com/bearben2575/ac-guardian/releases/latest)
 
-[English](./README.md)
+[English](./README.md) · [官方网站](https://bearben2575.github.io/ac-guardian/)
 
 轻量、开源（**MIT**）的 **ASUS Armoury Crate（奥创中心）** 更新假死检测与安全修复工具，基于 **Rust + Tauri v2 + React 18** 构建。
 
