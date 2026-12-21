@@ -2,6 +2,13 @@
 
 本文件记录 AC Guardian 的重要变更内容。
 
+## [0.1.4] - 2026-12-21
+
+### 新增
+- **便携版原地签名自替换更新**：`package.ps1` 使用 Ed25519 私钥为 `ac-guardian-<version>-windows-x64-portable.exe` 生成 `.sig`（绑定 `--app-version`），`release.yml` 在 `latest.json` 中同步写入 `windows-x86_64-portable` 条目。
+- **自动识别便携版与安装版**：同目录无 `uninstall.exe` 即识别为便携版；便携版点击「立即下载并安装」会直接下载新版 `portable.exe`、校验 Ed25519 签名与版本号、原子替换当前可执行文件（带 `.old` 备份与失败回滚）、退出释放单实例锁后自动重启，并在下次启动时自动清理残留 `.old` / `.tmp`。
+- **关于页显示运行模式与路径**：新增 `便携版 / 安装版` 标签与当前 `Executable` 完整路径，手动下载按钮也会自动匹配对应包（`portable.exe` / `setup.exe`）。
+
 ## [0.1.3] - 2026-12-20
 
 ### 新增

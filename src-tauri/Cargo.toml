@@ -1,6 +1,6 @@
 [package]
 name = "ac-guardian"
-version = "0.1.3"
+version = "0.1.4"
 description = "Open-source diagnostic and safe auto-repair tool for ASUS Armoury Crate"
 authors = ["AC Guardian Contributors"]
 repository = "https://github.com/bearben2575/ac-guardian"
@@ -30,6 +30,8 @@ dirs = "5"
 chrono = { version = "0.4", features = ["serde"] }
 regex = "1"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+base64 = "0.22"
+minisign-verify = "0.3"
 semver = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }

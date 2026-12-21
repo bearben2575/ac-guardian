@@ -30,6 +30,8 @@ pub struct AppInfo {
     pub version: String,
     pub repo_url: String,
     pub signed_updater_ready: bool,
+    pub exe_path: String,
+    pub is_portable: bool,
     pub data_dir: String,
     pub default_data_dir: String,
     pub config_path: String,
@@ -205,10 +207,15 @@ fn show_main_window(app: &AppHandle) {
 fn get_app_info(app: AppHandle) -> AppInfo {
     let pubkey = read_updater_pubkey(&app);
     let data_dir = config::app_data_dir();
+    let exe_path = std::env::current_exe()
+        .map(|p| p.display().to_string())
+        .unwrap_or_default();
     AppInfo {
         version: app.package_info().version.to_string(),
         repo_url: format!("https://github.com/{}/{}", updater::REPO_OWNER, updater::REPO_NAME),
         signed_updater_ready: updater::has_signed_updater_pubkey(&pubkey),
+        exe_path,
+        is_portable: updater::is_portable_mode(),
         data_dir: data_dir.display().to_string(),
         default_data_dir: config::default_app_data_dir().display().to_string(),
         config_path: config::config_path().display().to_string(),
@@ -444,7 +451,8 @@ async fn check_app_update(app: AppHandle, state: State<'_, AppState>) -> Result<
     let cfg = state.config.lock().unwrap().clone();
     let current = app.package_info().version.to_string();
     let signed_ready = updater::has_signed_updater_pubkey(&read_updater_pubkey(&app));
-    Ok(updater::check_github_release(&current, &cfg, signed_ready).await)
+    let is_portable = updater::is_portable_mode();
+    Ok(updater::check_github_release(&current, &cfg, signed_ready, is_portable).await)
 }
 
 #[tauri::command]
@@ -457,6 +465,24 @@ async fn install_signed_update(app: AppHandle, state: State<'_, AppState>) -> Re
             message: "Signed updater public key is not configured in this build. Please download the installer from GitHub Releases.".to_string(),
             log_path: None,
         });
+    }
+
+    // Portable builds self-update in place via signed `windows-x86_64-portable` entry in latest.json.
+    if updater::is_portable_mode() {
+        let cfg = state.config.lock().unwrap().clone();
+        let current = app.package_info().version.to_string();
+        return match updater::download_verify_and_replace_portable(&app, &cfg, &pubkey, &current).await {
+            Ok(msg) => Ok(ActionResult {
+                success: true,
+                message: msg,
+                log_path: None,
+            }),
+            Err(err) => Ok(ActionResult {
+                success: false,
+                message: err,
+                log_path: None,
+            }),
+        };
     }
 
     let proxy_str = state.config.lock().unwrap().update_proxy.trim().to_string();
@@ -524,6 +550,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(state)
         .setup(|app| {
+            updater::cleanup_old_portable_artifacts();
             let show_i = MenuItem::with_id(app, "show", "打开面板 / Open", true, None::<&str>)?;
             let check_i = MenuItem::with_id(app, "check", "立即体检 / Check Now", true, None::<&str>)?;
             let restart_rls_i = MenuItem::with_id(app, "restart-rls", "重启 ROG Live Service", true, None::<&str>)?;

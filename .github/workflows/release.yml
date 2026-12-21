@@ -84,25 +84,38 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $version = $tag -replace '^v', ''
-          $assetName = "ac-guardian-$version-windows-x64-setup.exe"
-          $sigPath = "packages/$assetName.sig"
-          if (-not (Test-Path $sigPath)) {
-            Write-Host "No signature file found at $sigPath; skipping latest.json."
+          $setupName = "ac-guardian-$version-windows-x64-setup.exe"
+          $setupSigPath = "packages/$setupName.sig"
+          if (-not (Test-Path $setupSigPath)) {
+            Write-Host "No signature file found at $setupSigPath; skipping latest.json."
             exit 0
           }
-          $sig = (Get-Content $sigPath -Raw).Trim()
+          $setupSig = (Get-Content $setupSigPath -Raw).Trim()
           $notesPath = "$env:RUNNER_TEMP\release_notes.md"
           $notes = if (Test-Path $notesPath) { Get-Content $notesPath -Raw -Encoding UTF8 } else { "Release $tag" }
+          $platforms = [ordered]@{
+            "windows-x86_64" = [ordered]@{
+              signature = $setupSig
+              url       = "https://github.com/${{ github.repository }}/releases/download/$tag/$setupName"
+            }
+          }
+          $portableName = "ac-guardian-$version-windows-x64-portable.exe"
+          $portableSigPath = "packages/$portableName.sig"
+          if (Test-Path $portableSigPath) {
+            $portableSig = (Get-Content $portableSigPath -Raw).Trim()
+            $platforms["windows-x86_64-portable"] = [ordered]@{
+              signature = $portableSig
+              url       = "https://github.com/${{ github.repository }}/releases/download/$tag/$portableName"
+            }
+            Write-Host "Included windows-x86_64-portable in latest.json."
+          } else {
+            Write-Host "::warning::Portable signature file not found at $portableSigPath; latest.json will omit portable entry."
+          }
           $latest = [ordered]@{
             version   = $version
             notes     = $notes
             pub_date  = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-            platforms = [ordered]@{
-              "windows-x86_64" = [ordered]@{
-                signature = $sig
-                url       = "https://github.com/${{ github.repository }}/releases/download/$tag/$assetName"
-              }
-            }
+            platforms = $platforms
           }
           $json = $latest | ConvertTo-Json -Depth 6
           [System.IO.File]::WriteAllText((Join-Path (Resolve-Path 'packages') 'latest.json'), $json, [System.Text.UTF8Encoding]::new($false))

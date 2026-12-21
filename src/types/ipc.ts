@@ -190,6 +190,8 @@ export interface AppInfo {
   version: string;
   repo_url: string;
   signed_updater_ready: boolean;
+  exe_path: string;
+  is_portable: boolean;
   data_dir: string;
   default_data_dir: string;
   config_path: string;

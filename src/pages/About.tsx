@@ -55,7 +55,10 @@ export function About({
             <div className="row-item-title">
               <ShieldCheck size={18} color="var(--accent)" />
               <span>AC Guardian</span>
-              <span className="tag info">v{appInfo?.version ?? "0.1.0"}</span>
+              <span className="tag info">v{appInfo?.version ?? "0.1.4"}</span>
+              <span className="tag muted">
+                {appInfo?.is_portable ? t("about.modePortable") : t("about.modeInstalled")}
+              </span>
               <span className="tag muted">MIT</span>
             </div>
             <div className="row-item-sub" style={{ marginTop: 6 }}>
@@ -109,6 +112,12 @@ export function About({
                 </div>
               )}
 
+              {updateResult.update_available && updateResult.signed_updater_ready && !updateResult.is_prerelease && appInfo?.is_portable && (
+                <div className="row-item-sub" style={{ marginBottom: 8, color: "var(--status-info)" }}>
+                  {t("about.portableUpdateHint")}
+                </div>
+              )}
+
               {localizedNotes && (
                 <pre className="pre-notes">{localizedNotes}</pre>
               )}
@@ -157,6 +166,7 @@ export function About({
             <div className="card-title">{t("about.paths")}</div>
           </div>
           <div className="stack">
+            <div className="row-item-sub">Executable: {appInfo.exe_path}</div>
             <div className="row-item-sub">Data Dir: {appInfo.data_dir}</div>
             <div className="row-item-sub">Config: {appInfo.config_path}</div>
             <div className="row-item-sub">History: {appInfo.history_path}</div>

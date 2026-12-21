@@ -81,6 +81,14 @@ if ($sigFile) {
   Copy-Item -Path $sigFile.FullName -Destination $sigDst -Force
 }
 
+# Sign the portable executable with the same Ed25519 key when signing is configured.
+$tauriCfg = Get-Content (Join-Path $root 'src-tauri\tauri.conf.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($env:TAURI_SIGNING_PRIVATE_KEY -and -not [string]::IsNullOrWhiteSpace($tauriCfg.plugins.updater.pubkey)) {
+  Write-Host "==> Signing portable executable (app-version $version)..." -ForegroundColor Cyan
+  cmd.exe /c "npx tauri signer sign --app-version $version `"$portableExeDst`""
+  if ($LASTEXITCODE -ne 0) { throw "Failed to sign portable executable with exit code $LASTEXITCODE" }
+}
+
 $hashLines = Get-ChildItem -Path $packagesDir -File | Sort-Object Name | ForEach-Object {
   $h = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
   "$h  $($_.Name)"

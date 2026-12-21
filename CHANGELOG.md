@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.4] - 2026-12-21
+
+### Added
+- **In-place signed self-update for portable builds**: `package.ps1` signs `ac-guardian-<version>-windows-x64-portable.exe` (`--app-version`) with the Ed25519 key and `release.yml` publishes a `windows-x86_64-portable` entry inside `latest.json`.
+- **Automatic portable vs installed detection**: detects portable mode when `uninstall.exe` is absent next to the running binary; portable builds download the signed `portable.exe`, verify the Ed25519 signature and embedded `version:` trusted comment (`minisign-verify`), atomically replace the current executable (with `.old` backup + rollback), release the single-instance lock, and relaunch cleanly. Leftover `.old` / `.tmp` files are removed on startup.
+- **Executable path & mode badge**: About page now displays the active run mode (`Portable` / `Installed`) and full executable path, and manual download links prefer the matching asset (`portable.exe` vs `setup.exe`).
+
 ## [0.1.3] - 2026-12-20
 
 ### Added
